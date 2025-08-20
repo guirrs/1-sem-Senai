@@ -1,0 +1,16 @@
+#define pinAnalogico A0
+float resultado = 0;
+
+void setup()
+
+{
+ Serial.begin(9600);
+}
+
+void loop()
+  
+{
+  //analog tem 10 bites, ent 0~1023
+  float leituraA0 = analogRead(pinAnalogico);
+  Serial.println(5 * leituraA0 /1023, 1);
+}

@@ -1,0 +1,30 @@
+//[] eh uma array que seve para guardar dados na memoria
+int numeros[10];
+
+void setup()
+{
+ unsigned int a = 0;
+ unsigned int b = 1;
+ Serial.begin(9600);
+ //colocar a variavel, o limite e apos oq vai ser feito
+ // o for nao salva os numeros
+ for(int i = 1; i < 26; i ++)
+ {
+ numeros[i] = a;
+ unsigned int proximo = a + b;
+ a = b;
+ b = proximo;
+ }
+/* for(int i = 0; i <10; i++);
+  {
+    Serial.println(numeros[i]);
+  }
+ 
+  Serial.print("o oitavo numero eh ");
+  Serial.print(numeros[8]);*/
+}
+
+void loop()
+{
+ 
+}

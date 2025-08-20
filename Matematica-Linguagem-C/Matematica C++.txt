@@ -1,0 +1,113 @@
+/* Guilherme Ribeiro 
+Programa: Matematica
+Data:19/02/2024
+*/
+
+//********* DECLARACAO DE VARIAVEIS GLOBAIS*************
+int numeroA = 14;
+int numeroB = 5;
+int resultado = 0;
+float resultadoReal = 0;
+
+void setup()
+{
+  
+  Serial.begin(9600);//velocidade da comunicacao
+  
+  //********SOMA**********
+  resultado = numeroA + numeroB; // "=" se denomina recebe
+  Serial.print(" A soma do numero A com o numero B eh: ");
+  Serial.println(resultado);
+  
+  //********SUBTRACAO*********
+  resultado = numeroB - numeroA;
+  Serial.print(" A subtracao do numero B pelo numero A: ");
+  Serial.println(resultado);
+  
+  //********MULTIPLICACAO*********
+  resultado = numeroA * numeroB;
+  Serial.print("A multiplicacao de A e B eh: ");
+  Serial.println(resultado);
+
+  //*******DIVISAO*********
+  resultado = numeroA / numeroB;
+  Serial.print("A divisao de A por B eh");
+  Serial.println(resultado);
+  resultado = numeroA % numeroB;
+  Serial.print("e sobra:");
+  Serial.println(resultado);
+  resultadoReal = (float)numeroA / (float)numeroB;
+  Serial.print("Ou ");
+  Serial.println(resultadoReal, 1); //limita a impressao do resultado
+                                    //em uma casa decimal
+  //******POTENCIA*******
+  resultado = pow(numeroA, numeroB); //'a' elevado a 'b'
+  Serial.print("numero A elevado a numero B eh: ");
+  Serial.println(resultado);
+  
+  //*****QUADRADO*****
+  resultado = sq(numeroA); //numeroA elevado ao quadrado
+  Serial.print("nuemro A elevado ao quadrado eh: ");
+  Serial.println(resultado);
+  
+  //******RAIZ QUADRADA******
+  resultadoReal = sqrt(numeroA);
+  Serial.print("A raiz quadrada de numero A eh: ");
+  Serial.println(resultadoReal);
+  
+  //*******MODULO*****
+  resultado = abs(numeroA * -1);
+  Serial.println(resultado);
+  
+  //*****RESTRICAO****(ESSA E A POSTERIOR SAO EXCLUSIVAS DO
+  //ARDUINO E NAO DA LINGUAGEM C)
+  resultado = constrain(numeroA, -3, 5); //restringe a variavel 
+                                         //numero A aos limites -3 e 5
+  Serial.println(resultado);
+  
+  //*****REMAPEAMENTO******
+  resultadoReal = map(numeroA, 0 , 20, 0 ,10);
+  //map(valor, deMenor, Demaior, paraMenor, paraMaior)
+  Serial.println(resultado);
+  
+  //OPERADORES DE ATRIBUICAO******
+  
+  //numeroA = numero + 5;
+  Serial.println(numeroA+= 5);//ambas tem mesmas funcoes, acrecentam um valor ao numero
+  Serial.println(resultado); 
+  
+  //numeroA = numeroA -5
+  Serial.println(numeroA -= 5);
+  Serial.println(resultado);
+  
+  //numeroA = numeroA * 5
+  Serial.println(numeroA *= 5);
+  Serial.println(resultado);
+  
+  //numeroA = numeroA / 2
+  Serial.println(numeroA /=2 );
+  Serial.println(resultado); 
+  
+  //INCREMENTAR A VARIAVEL
+  //numeroA = numeroA + 1;
+  Serial.println(numeroA++); //pos incremento
+  Serial.println(numeroA);
+  Serial.println(++numeroA); //pre imcremento
+  
+  //DECREMENTAR A VARIAVEL
+  //numeroA = numeroA -1
+  Serial.println(numeroA--); //posnumeroA);
+  Serial.println(numeroA);
+  Serial.println(--numeroA); //pre incremento
+  
+  resultadoReal = 3 * ((2/5.0) + (2 * 3));
+  Serial.println(resultadoReal);
+  
+  
+  
+}
+
+void loop()
+{
+  
+}

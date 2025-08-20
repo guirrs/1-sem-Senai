@@ -1,0 +1,51 @@
+
+#include <Arduino.h>
+#include <LiquidCrystal_I2C.h>
+// AULA 50 e 51
+LiquidCrystal_I2C lcd(0x27, 20, 4);
+#define canalA 18
+#define canalB 5
+int estadoAnterior;
+void setup()
+{
+  pinMode(canalA, INPUT);
+  pinMode(canalB, INPUT);
+  Serial.begin(1500000);
+  lcd.init();
+  lcd.backlight();
+}
+
+void loop()
+{
+  static int contagem = 0;
+  static int sentido;
+  int estadoAtual = (digitalRead(canalA) << 1 | digitalRead(canalB));
+  {
+    if (estadoAtual == 1 || estadoAtual == 2)
+      sentido = estadoAtual;
+    /*if(estadoAtual == 2)
+    sentido = estadoAtual;*/
+    lcd.home();
+    if (sentido == 1 && estadoAtual == 0 && estadoAtual != estadoAnterior)
+      contagem--;
+    if (sentido == 2 && estadoAtual == 0 && estadoAtual != estadoAnterior)
+      contagem++;
+    lcd.print(contagem);
+
+    if (contagem < 9)
+    {
+      lcd.setCursor(1, 0);
+      lcd.print(" ");
+    }
+    if (contagem < 99)
+    {
+      lcd.setCursor(2, 0);
+      lcd.print(" ");
+      if (contagem > 99)
+      contagem = 100;
+    }
+    if (contagem < 1)
+      contagem = 0;
+    estadoAnterior = estadoAtual;
+  }
+}

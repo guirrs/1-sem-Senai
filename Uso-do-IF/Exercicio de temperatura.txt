@@ -1,0 +1,35 @@
+// C++ code
+//
+void setup()
+{
+  float altura = 3;
+  float peso = 120;
+  float IMC = 0; //enves de por apenas resultado,
+  //colocar o significado para melhor compreensao
+  Serial.begin(9600);
+    
+  IMC = peso / pow(altura, 2) ;
+  Serial.print("O IMC eh: ");
+  Serial.println(IMC);
+ 
+  if(IMC < 25 & IMC > 29.9)
+    {Serial.println("Sobrepeso");}
+  else if(IMC < 24.9 & IMC > 18.5)
+    {
+    Serial.println("peso ideal");
+    }
+   else if(IMC > 30 & IMC < 34.9)
+    {
+     Serial.println("obesidade grau 1");
+    }
+   else
+    {
+     Serial.println("Baixo peso");
+    }
+}
+
+void loop()
+{
+  
+  
+}

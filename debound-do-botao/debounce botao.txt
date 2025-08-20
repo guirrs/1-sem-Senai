@@ -1,0 +1,50 @@
+#include <Arduino.h>
+#define boton 4
+#define pinLed 5
+
+void setup()
+{
+  pinMode(boton, INPUT_PULLUP);
+  pinMode(pinLed, OUTPUT);
+  Serial.begin(9600);
+}
+
+void loop()
+{
+  static bool lastStateBoton = 1;
+  static bool acao = 1;
+  static bool stateLed = 0;
+  static byte contagem = 0;
+  bool stateBoton = digitalRead(boton);
+  byte timeDebounce = 50;
+  static unsigned long lastTime;
+  long time = millis();
+  // delay(20);
+//! DEBOUNCE
+  if (stateBoton != lastStateBoton)
+  {
+    lastTime = time;
+  }
+  if ((time - lastTime) > timeDebounce)
+  {
+    if (stateBoton != acao)
+    {
+      acao = stateBoton;
+      if (!stateBoton)
+      {
+        // botao foi pressionado
+        contagem++;
+        Serial.println(contagem);
+        digitalWrite(pinLed, HIGH);
+      }
+      else
+      {
+        // botao foi solto
+        digitalWrite(pinLed, LOW);
+      }
+    }
+  }
+
+  lastStateBoton = stateBoton;
+  //! ACABOU BOTAO
+}

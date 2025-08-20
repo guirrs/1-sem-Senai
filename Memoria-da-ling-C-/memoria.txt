@@ -1,0 +1,57 @@
+unsigned int numero =500;/*
+int é uma variavel que pode ser mudado durante
+a programação, recomendado o limite de 32000 por cinta que somente
+permitido 8 digitos binarios
+se usar o codigo unsigned, sera removido o nuemro negativo e ira 
+aumentar o limite para 65536
+*/
+char teste = 'b';
+
+void setup()  
+{
+ Serial.begin(9600);
+ Serial.println("A variavel contem:")
+   ;/*ou voce coloca n\ no final da sua 
+ mensagem ou colocar ln no final do codigo Serial.print para pular
+ uma linha
+ */
+ Serial.println("Tamanhos dos tipos de variacao em bytes");
+  
+ Serial.println("bool:"); Serial.println( sizeof(bool));// 0 ou 1
+  
+ Serial.println("char:"); Serial.println(sizeof(char));//0 a 255 caracteres
+  
+ Serial.println("byte:"); Serial.println(sizeof(byte)); //-127 a 128
+ 
+ Serial.println("int:"); Serial.println(sizeof(int));// -32768 a 32767
+ Serial.println("unsigned int:"); Serial.println(sizeof(unsigned int)); //0 a 65535
+  
+ Serial.println("long:"); Serial.println( sizeof(long)); //-2.147.483.648 a 2.147.438.647
+ Serial.println("usinged long:"); Serial.println(sizeof(unsigned long)); //0 a 4.294.967.295
+  
+ Serial.println("float :"); Serial.println(sizeof(float)); /*aceita virgula
+ valor max positivo 3,402825 x 10^38 
+ valor min positivo 1.175494 x 10^-38
+ valor min negativo -1.175494 x 10^-38
+ valor max negativo -3,4028235 x 10^38
+ */
+ Serial.println("double:"); Serial.println(sizeof(double)); //-2.147.483.648 a 2.147.438.647
+  
+ Serial.println("int8_t"); Serial.println( sizeof(int8_t));//8 bytes
+ Serial.println("uint8_t"); Serial.println( sizeof(uint8_t));
+  
+ Serial.println("int16_t"); Serial.println( sizeof(int16_t));//16 bytes
+ Serial.println("uint16_t"); Serial.println( sizeof(uint16_t));
+  
+ Serial.println("int32_t"); Serial.println( sizeof(int32_t));//32bytes
+ Serial.println("uint32_t"); Serial.println( sizeof(uint32_t));
+ 
+ Serial.println("int64_t"); Serial.println( sizeof(int64_t));//64bytes
+ Serial.println("uint64_t"); Serial.println( sizeof(uint64_t));
+ Serial.print(sizeof(teste));
+}
+
+void loop()
+{
+ 
+}

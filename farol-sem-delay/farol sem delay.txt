@@ -1,0 +1,88 @@
+// 1 = vermelho, 2 = amarelo, 3 verde
+#define vermelho 13
+#define amarelo 8
+#define verde 7
+
+
+//const int eh uma constate que nao ocupa o lugar da memoria, mas
+// o espaco e eh melhor que o define
+const int tempoVerde = 3000;
+const int tempoAmarelo = 2000;
+const int tempoVermelho = 5000;
+unsigned long tempoms;
+unsigned long tempoInicial = 0;
+bool estadoLed;
+char faseSemaforo = 0;
+  
+void setup()
+{
+  
+  pinMode(vermelho, OUTPUT);
+  pinMode(verde, OUTPUT);
+  pinMode(amarelo, OUTPUT);
+  Serial.begin(9600);
+  Serial.println(faseSemaforo);
+}
+
+void loop()
+{
+  /*
+tempoms = millis();
+  if(faseSemaforo == 0)
+  {
+ digitalWrite(vermelho, HIGH);
+ digitalWrite(amarelo, LOW);
+ 
+ tempoms - tempoInicial;
+ faseSemaforo = 1;
+  }
+  if(tempoms - tempoInicial>= tempoVermelho)
+  {
+   faseSemaforo = 1;
+   tempoInicial = tempoms;
+  if(faseSemaforo == 1)
+  {
+ digitalWrite(verde, HIGH);
+ digitalWrite(vermelho, LOW);
+ faseSemaforo = 2;
+    if(tempoms - tempoInicial>= tempoVerde);
+  {
+   faseSemaforo = 2;
+   tempoInicial = tempoms;
+  }
+  if(faseSemaforo == 2)              
+  {
+ digitalWrite(verde, LOW);
+ digitalWrite(amarelo, HIGH);
+ faseSemaforo = 0;
+   if(tempoms - tempoInicial>= tempoVermelho)
+  {
+   faseSemaforo = 0;
+   tempoInicial = tempoms;
+  }*/
+  unsigned long tempoms = millis();
+  if(tempoms - tempoInicial >= 1000)
+  {
+    //as 4linhas fazem um temporizador
+    faseSemaforo++;
+   if(faseSemaforo == 10) faseSemaforo = 0; 
+    Serial.println(faseSemaforo);
+     tempoms = tempoInicial;
+  }
+   switch(faseSemaforo)
+   {
+    case 0:
+   digitalWrite(amarelo, LOW);
+ digitalWrite(vermelho, HIGH);
+    break;
+      case 5:
+   digitalWrite(vermelho, LOW);
+ digitalWrite(verde, HIGH);
+    break;
+    case 8:
+   digitalWrite(verde, LOW);
+ digitalWrite(amarelo, HIGH);
+    break;        
+   }
+ }
+

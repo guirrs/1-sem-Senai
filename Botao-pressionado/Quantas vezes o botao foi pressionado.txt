@@ -1,0 +1,56 @@
+#define pinLed 2
+#define pinBotao 10
+//minha memorias
+unsigned long Pressionado = 0;
+unsigned long subtracao = 0;
+unsigned long tocado = 0;
+// memoria professor
+unsigned long contagem = 0;
+bool estadoAnteriorBotao = 0;
+void setup()
+{
+  //INPUT porque o botao porque ele reccebe sinal
+  pinMode(pinBotao, INPUT);
+  pinMode(2, OUTPUT);
+  Serial.begin(9600);
+  
+}
+
+void loop()
+{
+  
+  //para INPUT, eh usado em digitaRead(...)
+  /*bool statusBotao = digitalRead(pinBotao);
+  Serial.println(statusBotao);*/
+  
+  //minha versao
+  /*if(digitalRead(pinBotao))
+  {Pressionado = subtracao;
+   Pressionado = tocado;}
+  
+  else if(digitalRead(pinBotao))
+  {tocado = Pressionado + 1;
+   tocado = tocado - subtracao;
+  Serial.println("O botao foi precionado");
+   Serial.print(tocado);
+  Serial.println(" vezes");}*/
+  
+  //versao do professor
+  
+  //"static" faz com que o codigo seja executado apenas uma vez
+  //static bool estadoAnteriorBotao = 0;
+  bool estadoAtualBotao = digitalRead(pinBotao);
+    /*
+    //versao de inesperiente
+    if(estadoAtualBotao == 1 && estadoAnteriorBotao == 0)*/
+    //Versao do experienre
+  if (estadoAtualBotao == 1 && !estadoAnteriorBotao) // ou estadoAnteriorBotao == 0
+  {
+    contagem++ ;
+    Serial.println (contagem) ;
+  }
+    estadoAnteriorBotao = estadoAtualBotao ;
+  Serial.println(contagem);
+   
+  
+}

@@ -1,0 +1,68 @@
+#include <Arduino.h>
+
+#define pinLed 2
+
+void setup()
+{
+  Serial.begin(9600);
+  Serial.print("Comunicacao Serial Iniciada \n");
+  pinMode(pinLed, OUTPUT);
+}
+
+void loop()
+{
+  static int numero;
+  static bool piscaLed = false;
+  static bool estadoLed = false;
+  static long tempoPisca = 100;
+  static unsigned long timer = 0;
+  unsigned long tempoAtual = millis();
+
+  if (Serial.available())
+  {
+    String msg = Serial.readStringUntil('\n');
+    msg.trim();
+    msg.toLowerCase();
+
+    if (msg.equals("liga"))
+    {
+      estadoLed = true;
+      piscaLed = false;
+    }
+
+    else if (msg.equals("desliga"))
+    {
+      piscaLed = false;
+      estadoLed = false;
+    }
+
+    else if (msg.equals("pisca"))
+    {
+      piscaLed = true;
+    }
+    else if (msg.equals("vel = "))
+    {
+      int tamanho = msg.length();
+      String extracao = msg.substring(6, tamanho);
+      int valorVelocidade = extracao.toInt();
+
+      if (valorVelocidade >= 0 && valorVelocidade <= 100)
+        tempoPisca = map(valorVelocidade, 0, 100, 1000, 500);
+
+      else
+        Serial.println("Valores aceitos apenas entre 0 a 100");
+    }
+    else
+      Serial.println("Comando nao conhecido");
+  }
+   // Serial.println(tempoPisca);
+  if (piscaLed)
+  {
+    if (tempoAtual - timer > tempoPisca)
+    {
+      estadoLed = !estadoLed;
+      timer = tempoAtual;
+    }
+  }
+  digitalWrite(pinLed, estadoLed);
+}

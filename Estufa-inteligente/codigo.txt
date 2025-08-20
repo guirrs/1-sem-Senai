@@ -1,0 +1,457 @@
+#include <Arduino.h>
+#include <Wire.h>
+#include "RTClib.h"
+#include <LiquidCrystal_I2C.h>
+
+#define trig 12
+#define echo 13
+
+RTC_DS3231 rtc;
+LiquidCrystal_I2C lcd(0x27, 20, 4);
+
+// varaiavel RTC
+bool ehDia = true;
+int fase = 0;
+
+// codigo da config
+bool estadoTela = 0;
+bool estadoAntTela;
+byte ajuste = 3;
+
+// variaveis temperatura
+byte valorTmp = 0;
+float AntLimiteTmp;
+float tmpBrotoDiaMin = 22, tmpBrotoDiaMax = 26;
+float tmpBrotoNoiteMin = 19, tmpBrotoNoiteMax = 22;
+float tmpCrescimentoDiaMin = 23, tmpCrescimentoDiaMax = 27;
+float tmpCrescimentoNoiteMin = 20, tmpCrescimentoNoiteMax = 24;
+float tmpAdultasDiaMin = 24, tmpAdultasDiaMax = 28;
+float tmpAdultasNoiteMin = 21, tmpAdultasNoiteMax = 25;
+
+bool tempForaIdeal = false;
+bool mostrarAlerta = false; // alterna entre alerta e fase
+
+// Variaveis do Crescimento
+byte valorAlt = 0;
+float antLimiteAlt;
+float minBroto = 2, maxBroto = 10;
+float minCrescimentoVegetativo = 10, maxCrescimentoVegetativo = 40;
+float minBrotoLadroes = 40, maxBrotoLadroes = 70;
+float Frutificacao = 70;
+
+// Símbolo personalizado de alerta (triângulo com !)
+byte alertaChar[8] = {
+    B00100,
+    B01110,
+    B10101,
+    B00100,
+    B00100,
+    B00000,
+    B00100,
+    B00000};
+
+void determinarFase(float altura);
+bool verificarTemperaturaLCD(float temp, bool ehDia, float diaMin, float diaMax, float noiteMin, float noiteMax);
+
+void setup()
+{
+  pinMode(trig, OUTPUT);
+  pinMode(echo, INPUT);
+  Serial.begin(9600);
+  Wire.begin();
+  lcd.init();
+  lcd.backlight();
+
+  // Criar caractere customizado
+  lcd.createChar(0, alertaChar);
+
+  if (!rtc.begin())
+  {
+    lcd.clear();
+    lcd.setCursor(0, 0);
+    lcd.print("RTC NAO ENCONTRADO");
+    while (1)
+      ;
+  }
+
+  // rtc.adjust(DateTime(F(__DATE__), F(__TIME__))); // Use uma vez se necessário
+}
+
+void loop()
+{
+  // Config
+
+  if (Serial.available())
+  {
+    String msg = Serial.readStringUntil('\n');
+    msg.trim();
+    Serial.println(msg);
+
+    if (msg.equalsIgnoreCase("config"))
+    {
+      lcd.clear();
+      // configurar que as informacoes estejam no estado Tela 0
+      estadoTela = 1;
+      if (estadoTela == 1 && estadoTela != estadoAntTela)
+      {
+        lcd.clear();
+        lcd.home();
+        ajuste = 3;
+        lcd.print(">Ajuste altura");
+        lcd.setCursor(1, 2);
+        lcd.print("Ajuste temperatura");
+      }
+    }
+    // Selecao de ajustes
+    if (estadoTela)
+    {
+      if (msg.equalsIgnoreCase("Altura") || msg.equalsIgnoreCase("w"))
+      {
+        ajuste = 0;
+        lcd.home();
+        lcd.print(">");
+        lcd.setCursor(0, 2);
+        lcd.print(" ");
+      }
+      if (msg.equalsIgnoreCase("Temperatura") || msg.equalsIgnoreCase("s"))
+      {
+        ajuste = 1;
+        lcd.home();
+        lcd.print(" ");
+        lcd.setCursor(0, 2);
+        lcd.print(">");
+      }
+    }
+    estadoAntTela = estadoTela;
+
+    // Ajuste da Altura
+    static bool esperandoAltura = false;
+    if (ajuste == 0)
+    {
+      if (msg.equalsIgnoreCase("ajuste"))
+      {
+        esperandoAltura = true;
+      }
+      if (esperandoAltura)
+      {
+        int limiteAlt = msg.toFloat();
+
+        if (valorAlt == 0)
+        {
+          lcd.home();
+          lcd.print("Limite Broto  ");
+          lcd.setCursor(0, 1);
+          lcd.print("minimo                  ");
+          lcd.setCursor(0, 2);
+          lcd.print("                   ");
+          minBroto = limiteAlt;
+        }
+        if (valorAlt == 1)
+        {
+          lcd.setCursor(0, 1);
+          lcd.print("maximo");
+          maxBroto = limiteAlt;
+        }
+        if (valorAlt == 2)
+        {
+          lcd.home();
+          lcd.print("Limite Crescimento");
+          lcd.setCursor(0, 1);
+          lcd.print("minimo");
+          minCrescimentoVegetativo = limiteAlt;
+        }
+        if (valorAlt == 3)
+        {
+          lcd.setCursor(0, 1);
+          lcd.print("maximo");
+          ;
+          maxCrescimentoVegetativo = limiteAlt;
+        }
+        if (valorAlt == 4)
+        {
+          lcd.home();
+          lcd.print("Limite Ladroes  ");
+          lcd.setCursor(0, 1);
+          lcd.print("minimo");
+          minBrotoLadroes = limiteAlt;
+        }
+        if (valorAlt == 5)
+        {
+          lcd.setCursor(0, 1);
+          lcd.print("maximo");
+          maxBrotoLadroes = limiteAlt;
+        }
+        if (valorAlt == 6)
+        {
+          lcd.home();
+          lcd.print("Limite Adulta                ");
+          lcd.setCursor(0, 1);
+          lcd.print("Faixa ");
+          Frutificacao = limiteAlt;
+        }
+      
+      if (limiteAlt != antLimiteAlt)
+        valorAlt++;
+      if (valorAlt > 7)
+      {
+        ajuste = 3;
+        estadoTela = 0;
+        valorAlt = 0;
+      }
+      antLimiteAlt = limiteAlt;
+      }
+    }
+  
+  static bool esperandoTemperatura = false;
+  // Ajuste da Temperatura
+  if (ajuste == 1)
+  {
+    if (msg.equalsIgnoreCase("ajuste"))
+    {
+      // espera o comando
+      esperandoTemperatura = true;
+    }
+    if (esperandoTemperatura)
+    {
+      int limiteTmp = msg.toFloat();
+      lcd.print("                               ");
+
+      if (valorTmp == 0)
+      {
+        lcd.home();
+        lcd.print("Broto Dia Min: ");
+        lcd.setCursor(0, 1);
+        tmpBrotoDiaMin = limiteTmp;
+      }
+      if (valorTmp == 1)
+      {
+        lcd.home();
+        lcd.print("Broto Dia Max: ");
+        lcd.setCursor(0, 1);
+        tmpBrotoDiaMax = limiteTmp;
+      }
+      if (valorTmp == 2)
+      {
+        lcd.home();
+        lcd.print("Broto Noite Min:");
+        lcd.setCursor(0, 1);
+        tmpBrotoNoiteMin = limiteTmp;
+      }
+      if (valorTmp == 3)
+      {
+        lcd.home();
+        lcd.print("Broto Noite Max:");
+        lcd.setCursor(0, 1);
+        tmpBrotoNoiteMax = limiteTmp;
+      }
+      if (valorTmp == 4)
+      {
+        lcd.home();
+        lcd.print("Cresc Dia Min: ");
+        lcd.setCursor(0, 1);
+        tmpCrescimentoDiaMin = limiteTmp;
+      }
+      if (valorTmp == 5)
+      {
+        lcd.home();
+        lcd.print("Cresc Dia Max: ");
+        lcd.setCursor(0, 1);
+        tmpCrescimentoDiaMax = limiteTmp;
+      }
+      if (valorTmp == 6)
+      {
+        lcd.home();
+        lcd.print("Cresc Noite Min:");
+        lcd.setCursor(0, 1);
+        tmpCrescimentoNoiteMin = limiteTmp;
+      }
+      if (valorTmp == 7)
+      {
+        lcd.home();
+        lcd.print("Cresc Noite Max:");
+        lcd.setCursor(0, 1);
+        tmpCrescimentoNoiteMax = limiteTmp;
+      }
+      if (valorTmp == 8)
+      {
+        lcd.home();
+        lcd.print("Adulta Dia Min: ");
+        lcd.setCursor(0, 1);
+        tmpAdultasDiaMin = limiteTmp;
+      }
+      if (valorTmp == 9)
+      {
+        lcd.home();
+        lcd.print("Adulta Dia Max: ");
+        lcd.setCursor(0, 1);
+        tmpAdultasDiaMax = limiteTmp;
+      }
+      if (valorTmp == 10)
+      {
+        lcd.home();
+        lcd.print("Adulta Noite Min:");
+        lcd.setCursor(0, 1);
+        tmpAdultasNoiteMin = limiteTmp;
+      }
+      if (valorTmp == 11)
+      {
+        lcd.home();
+        lcd.print("Adulta Noite Max:");
+        lcd.setCursor(0, 1);
+        tmpAdultasNoiteMax = limiteTmp;
+      }
+
+      if (limiteTmp != AntLimiteTmp)
+        valorTmp++;
+      if (valorTmp > 11)
+      {
+        ajuste = 3;
+        estadoTela = 0;
+        valorTmp = 0;
+      }
+      AntLimiteTmp = limiteTmp;
+    }
+  }
+  }
+
+  DateTime agora = rtc.now();
+  int hora = agora.hour();
+  int minuto = agora.minute();
+
+  ehDia = (hora >= 6 && hora < 18);
+
+  // Medir altura
+  digitalWrite(trig, LOW);
+  delayMicroseconds(2);
+  digitalWrite(trig, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(trig, LOW);
+
+  long duracao = pulseIn(echo, HIGH);
+  float altura = duracao * 0.034 / 2;
+
+  determinarFase(altura);
+
+  // Temperatura
+  int leituraADC = analogRead(34);
+  float tensao = leituraADC * (5.0 / 4095.0);
+  float tempC = tensao * 100.0;
+
+  if (fase == 0)
+  {
+    tempForaIdeal = verificarTemperaturaLCD(tempC, ehDia, tmpBrotoDiaMin, tmpBrotoDiaMax,
+                                            tmpBrotoNoiteMin, tmpBrotoNoiteMin);
+  }
+  else if (fase == 1)
+  {
+    tempForaIdeal = verificarTemperaturaLCD(tempC, ehDia, tmpCrescimentoDiaMin, tmpCrescimentoDiaMax,
+                                            tmpCrescimentoNoiteMin, tmpCrescimentoNoiteMax);
+  }
+  else if (fase == 2)
+  {
+    tempForaIdeal = verificarTemperaturaLCD(tempC, ehDia, tmpCrescimentoDiaMin, tmpCrescimentoDiaMax,
+                                            tmpCrescimentoNoiteMin, tmpCrescimentoNoiteMax);
+  }
+  else if (fase == 3)
+  {
+    tempForaIdeal = verificarTemperaturaLCD(tempC, ehDia, tmpAdultasDiaMin, tmpAdultasDiaMax,
+                                            tmpAdultasNoiteMin, tmpAdultasNoiteMax);
+  }
+  if (ajuste == 3 && estadoTela == 0)
+  {
+    // Atualizar LCD
+    lcd.clear();
+
+    // Linha 0 - Hora
+    lcd.setCursor(0, 0);
+    lcd.print("Hora: ");
+    if (hora < 10)
+      lcd.print("0");
+    lcd.print(hora);
+    lcd.print(":");
+    if (minuto < 10)
+      lcd.print("0");
+    lcd.print(minuto);
+
+    // Linha 1 - Altura
+    lcd.setCursor(0, 1);
+    lcd.print("Altura: ");
+    lcd.print(altura, 1);
+    lcd.print(" cm");
+
+    // Linha 2 - Temperatura
+    lcd.setCursor(0, 2);
+    lcd.print("Temp: ");
+    lcd.print(tempC, 1);
+    lcd.print(" C");
+
+    // Linha 3 - Alternar entre fase ou alerta
+    lcd.setCursor(0, 3);
+    if (tempForaIdeal && mostrarAlerta)
+    {
+      lcd.write(byte(0)); // caractere alerta
+      lcd.print(" TEMP FORA IDEAL!");
+    }
+    else
+    {
+      lcd.print("Fase: ");
+      switch (fase)
+      {
+      case 0:
+        lcd.print("BROTO");
+        break;
+      case 1:
+        lcd.print("VEGETATIVO");
+        break;
+      case 2:
+        lcd.print("BROTO LADRAO");
+        break;
+      case 3:
+        lcd.print("ADULTA");
+        break;
+      }
+    }
+  }
+
+    // Alterna o modo de exibição
+    mostrarAlerta = !mostrarAlerta;
+
+    delay(5000);
+}
+  
+
+  void determinarFase(float altura)
+  {
+    if (altura >= minBroto && altura < maxBroto)
+    {
+      fase = 0;
+    }
+    else if (altura >= minCrescimentoVegetativo && altura < maxCrescimentoVegetativo)
+    {
+      fase = 1;
+    }
+    else if (altura >= minBrotoLadroes && altura < maxBrotoLadroes)
+    {
+      fase = 2;
+    }
+    else if (altura >= Frutificacao)
+    {
+      fase = 3;
+    }
+    else
+    {
+      fase = 0;
+    }
+  }
+
+  bool verificarTemperaturaLCD(float temp, bool ehDia, float diaMin, float diaMax, float noiteMin, float noiteMax)
+  {
+    if (ehDia)
+    {
+      return (temp < diaMin || temp > diaMax);
+    }
+    else
+    {
+      return (temp < noiteMin || temp > noiteMax);
+    }
+  }
